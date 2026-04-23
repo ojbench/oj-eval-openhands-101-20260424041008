@@ -12,24 +12,38 @@ int main() {
     // Total seconds in a day
     long long day_seconds = c * b * a;
     
-    // We need to find when hour == minute == second
-    // Let's iterate through possible values
-    for (long long t = 1; t <= day_seconds; t++) {
-        long long total_seconds = (current_seconds + t) % day_seconds;
+    // Find the minimum of a, b, c since x must be less than all of them
+    int max_x = min(min(a, b), c);
+    
+    // We need to find when hour = minute = second = x
+    // Total seconds at that time would be: x * (b * a) + x * a + x = x * (b*a + a + 1)
+    for (int x = 0; x < max_x; x++) {
+        long long target_seconds = x * (1LL * b * a + a + 1);
         
-        // Calculate current hour, minute, second
-        long long hour = total_seconds / (b * a);
-        long long minute = (total_seconds % (b * a)) / a;
-        long long second = total_seconds % a;
+        // Make sure target is in the future
+        if (target_seconds <= current_seconds) {
+            target_seconds += day_seconds;
+        }
         
-        // Check if all three are equal
-        if (hour == minute && minute == second) {
-            cout << t << endl;
-            return 0;
+        // Calculate time difference
+        long long t = target_seconds - current_seconds;
+        
+        // Check if this time is valid (within one day)
+        if (t < day_seconds) {
+            // Verify the solution
+            long long total_seconds = (current_seconds + t) % day_seconds;
+            long long hour = total_seconds / (b * a);
+            long long minute = (total_seconds % (b * a)) / a;
+            long long second = total_seconds % a;
+            
+            if (hour == x && minute == x && second == x) {
+                cout << t << endl;
+                return 0;
+            }
         }
     }
     
-    // In case no solution is found (shouldn't happen based on problem constraints)
+    // If no solution found in the next day, it should happen in exactly one day
     cout << day_seconds << endl;
     return 0;
 }
